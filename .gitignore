@@ -1,0 +1,12 @@
+.DS_Store
+Thumbs.db
+node_modules/
+*.log
+.vscode/
+.idea/
+coverage/
+
+# Local planning & specification docs
+01_室内音響_残響時間RT60アナライザ.md
+作業計画_AI仕様書.md
+

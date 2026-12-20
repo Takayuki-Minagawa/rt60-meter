@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>計測・解析 | 室内音響 RT60 アナライザ</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="appShell" class="app-container">
+    <header class="app-header">
+      <div class="header-left">
+        <a href="../index.html" class="back-btn" aria-label="Back to top">&larr;</a>
+        <h1 class="header-title" data-i18n="headerTitle">RT60 アナライザ</h1>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="helpBtn" class="btn-icon" aria-haspopup="dialog" aria-controls="helpModal">?</button>
+        <button type="button" id="langToggle" class="btn-icon" aria-label="Switch language">EN</button>
+        <button type="button" id="themeToggle" class="btn-icon" aria-label="Toggle theme">☀</button>
+      </div>
+    </header>
+
+    <div id="viewerBanner" class="viewer-banner" data-i18n="viewerBanner">
+      閲覧・デモモードで開いています。「デモ計測（合成残響音）」またはJSON/ZIPインポートをお試しください。
+    </div>
+
+    <nav class="mode-switch" aria-label="Measurement Mode">
+      <button type="button" id="modeRt60Btn" class="mode-btn active" data-i18n="modeRt60">RT60 計測</button>
+      <button type="button" id="modeMonitorBtn" class="mode-btn" data-i18n="modeMonitor">リアルタイム周波数</button>
+    </nav>
+
+    <section class="card">
+      <div class="control-grid">
+        <div class="field full">
+          <label for="roomPresetSelect" data-i18n="roomPresetLabel">室用途（推奨RT60ゾーン比較）</label>
+          <select id="roomPresetSelect">
+            <option value="living">住宅リビング (0.4〜0.6 s)</option>
+            <option value="meeting" selected>会議室 (0.4〜0.7 s)</option>
+            <option value="classroom">教室 (0.5〜0.7 s)</option>
+            <option value="hall">小ホール・講堂 (0.8〜1.2 s)</option>
+            <option value="studio">録音室・書斎 (0.25〜0.45 s)</option>
+          </select>
+        </div>
+
+        <div class="field" id="recordSecField">
+          <label for="recordSecSelect" data-i18n="recordSecLabel">収録時間</label>
+          <select id="recordSecSelect">
+            <option value="2">2.0 s</option>
+            <option value="3" selected>3.0 s</option>
+            <option value="5">5.0 s</option>
+          </select>
+        </div>
+
+        <div class="field" id="triggerDeltaField">
+          <label for="triggerDeltaInput">
+            <span data-i18n="triggerDeltaLabel">トリガ閾値</span>
+            <strong id="triggerDeltaVal">+20 dB</strong>
+          </label>
+          <input type="range" id="triggerDeltaInput" min="10" max="32" step="1" value="20">
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" id="startMeasureBtn" class="btn btn-primary" data-i18n="armBtn">計測待機（手拍子トリガ）</button>
+        <button type="button" id="demoMeasureBtn" class="btn btn-secondary" data-i18n="demoBtn">デモ計測（合成残響音）</button>
+      </div>
+
+      <div class="meter-wrap">
+        <div class="meter-meta">
+          <span id="levelReadout">Level: -- dBFS</span>
+          <span id="noiseFloorReadout">Noise: -- dBFS</span>
+        </div>
+        <div class="meter-track" aria-hidden="true">
+          <div id="levelMeterFill" class="meter-fill"></div>
+        </div>
+      </div>
+
+      <div id="statusBanner" class="status-banner" role="status" aria-live="polite" aria-atomic="true" data-i18n="statusIdle">
+        待機中：静かな室内で「計測待機」を押し、1〜2m離れて強く1回手を叩いてください。
+      </div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Key Acoustic Metrics">
+      <div class="kpi-card">
+        <div class="kpi-label" data-i18n="kpiRt60Label">代表 RT60</div>
+        <div class="kpi-value" id="kpiRt60">--</div>
+        <div class="kpi-sub" id="kpiRt60Sub">T20 / T30</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" data-i18n="kpiMidLabel">中音域平均 (500/1kHz)</div>
+        <div class="kpi-value" id="kpiMidRt60">--</div>
+        <div class="kpi-sub" id="kpiMidSub">-</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" data-i18n="kpiSnrLabel">実効 SNR</div>
+        <div class="kpi-value" id="kpiSnr">--</div>
+        <div class="kpi-sub" id="kpiSnrSub">Noise: --</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" data-i18n="kpiConfLabel">信頼度 / R²</div>
+        <div class="kpi-value" id="kpiConfidence">--</div>
+        <div class="kpi-sub" id="kpiSampleRate">-- Hz</div>
+      </div>
+    </section>
+
+    <div id="roomEvalBox" class="eval-box" data-i18n="evalWaiting">
+      計測またはデモ実行を行うと、選択した用途の推奨RT60ゾーンと比較評価を表示します。
+    </div>
+
+    <section class="card">
+      <div class="tab-bar" role="tablist">
+        <button type="button" id="tabBandBtn" class="tab-btn active" role="tab" aria-selected="true" data-i18n="tabBand">帯域別 RT60</button>
+        <button type="button" id="tabEdcBtn" class="tab-btn" role="tab" aria-selected="false" data-i18n="tabEdc">減衰曲線 (EDC)</button>
+        <button type="button" id="tabSpectrumBtn" class="tab-btn" role="tab" aria-selected="false" data-i18n="tabSpectrum">スペクトル</button>
+      </div>
+
+      <div id="edcSubbar" class="chart-subbar hidden">
+        <label for="edcBandSelect" data-i18n="edcBandLabel">表示帯域:</label>
+        <select id="edcBandSelect">
+          <option value="broadband">全帯域 (Broadband)</option>
+          <option value="125">125 Hz</option>
+          <option value="250">250 Hz</option>
+          <option value="500">500 Hz</option>
+          <option value="1000">1000 Hz</option>
+          <option value="2000">2000 Hz</option>
+          <option value="4000">4000 Hz</option>
+        </select>
+      </div>
+
+      <div id="spectrumSubbar" class="chart-subbar hidden">
+        <label for="calibOffsetInput">
+          <span data-i18n="calibOffsetLabel">参考校正オフセット (dB):</span>
+          <input type="number" id="calibOffsetInput" value="0" min="0" max="130" step="1" style="width:68px;">
+        </label>
+        <label style="display:flex;align-items:center;gap:4px;">
+          <input type="checkbox" id="showNcCheck">
+          <span data-i18n="showNcLabel">簡易NC曲線</span>
+        </label>
+      </div>
+
+      <div class="chart-box">
+        <canvas id="mainChart"></canvas>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">
+        <span data-i18n="bandTableTitle">オクターブ帯域別 結果</span>
+      </h2>
+      <table class="band-table">
+        <thead>
+          <tr>
+            <th data-i18n="colBand">帯域</th>
+            <th>RT60 (s)</th>
+            <th>R²</th>
+            <th>SNR</th>
+            <th data-i18n="colConf">判定</th>
+          </tr>
+        </thead>
+        <tbody id="bandTableBody">
+          <tr><td colspan="5" class="muted" style="text-align:center;" data-i18n="noDataRow">計測データがありません</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">
+        <span data-i18n="historyTitle">計測履歴（直近5件）</span>
+        <button type="button" id="clearHistoryBtn" class="btn-icon btn-sm" data-i18n="clearBtn">クリア</button>
+      </h2>
+      <ul id="historyList" class="history-list">
+        <li class="muted" data-i18n="historyEmpty">まだ履歴はありません。</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title" data-i18n="ioTitle">エクスポート / インポート</h2>
+      <div class="export-grid">
+        <button type="button" id="exportCsvBtn" class="btn btn-secondary btn-sm" disabled>CSV</button>
+        <button type="button" id="exportJsonBtn" class="btn btn-secondary btn-sm" disabled>JSON</button>
+        <button type="button" id="exportPngBtn" class="btn btn-secondary btn-sm" disabled>PNG</button>
+        <button type="button" id="exportZipBtn" class="btn btn-secondary btn-sm" disabled>ZIP</button>
+      </div>
+      <label class="import-label" for="importFileInput">
+        <span data-i18n="importLabel">保存済み JSON / ZIP を読み込んで復元</span>
+        <input type="file" id="importFileInput" accept=".json,.zip,application/json,application/zip">
+      </label>
+    </section>
+
+    <footer class="app-footer">
+      <div class="footer-links">
+        <a href="../legal/terms.html" data-i18n="termsLink">利用規約</a>
+        <a href="../legal/privacy.html" data-i18n="privacyLink">プライバシーポリシー</a>
+      </div>
+      <p data-i18n="footerDisclaimer">本アプリは簡易計測・参考用途です（JIS A 1409 / ISO 3382 準拠の計測器ではありません）。</p>
+    </footer>
+  </div>
+
+  <!-- Bilingual Help / Simple Manual Modal -->
+  <div id="helpModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="helpModalTitle" data-i18n="helpTitle">使い方ガイド・簡易マニュアル</h2>
+        <button type="button" id="closeHelpBtn" class="btn-icon" aria-label="Close">&times;</button>
+      </div>
+      <div id="helpModalBody" class="modal-body">
+        <!-- Populated dynamically in ja or en by app.js -->
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="./limits.js"></script>
+  <script src="./wake-lock.js"></script>
+  <script src="./analysis.js"></script>
+  <script src="./sensor.js"></script>
+  <script src="./export.js"></script>
+  <script src="./import.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

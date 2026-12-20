@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Room Acoustics RT60 Analyzer">
+  <rect width="64" height="64" rx="14" fill="#0f1923"/>
+  <rect x="6" y="6" width="52" height="52" rx="10" fill="#1a2733" stroke="#243442" stroke-width="2"/>
+  <path d="M12 46 L52 46" stroke="#2e4254" stroke-width="2" stroke-linecap="round"/>
+  <path d="M14 16 Q22 36 50 44" fill="none" stroke="#00b4d8" stroke-width="4" stroke-linecap="round"/>
+  <line x1="16" y1="22" x2="42" y2="42" stroke="#e9c46a" stroke-width="2" stroke-dasharray="3 3" stroke-linecap="round"/>
+  <circle cx="14" cy="16" r="3.5" fill="#00b4d8"/>
+  <text x="34" y="25" fill="#e8e8e8" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700">T60</text>
+</svg>

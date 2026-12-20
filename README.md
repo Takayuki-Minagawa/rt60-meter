@@ -1,5 +1,7 @@
 # Room Acoustics RT60 Analyzer（室内音響・残響時間 RT60 ＆ 周波数特性アナライザ）
 
+**公開URL / Live App:** https://takayuki-minagawa.github.io/rt60-meter/
+
 スマートフォンの内蔵マイク（Web Audio API）を使って、手拍子などの衝撃音から室内の**残響時間（RT60 / T20・T30）**と**オクターブ帯域別減衰曲線（EDC）・1/3オクターブスペクトル**を計測・可視化する、ビルド不要・完全ローカル実行の静的Webアプリです。
 
 A zero-build, zero-dependency static Web app that estimates room reverberation time (**RT60** via Schroeder backward integration and **T20/T30** linear regression) and frequency characteristics directly in the browser using Web Audio API.
@@ -77,4 +79,3 @@ npm test
 ## ライセンス / License
 
 [MIT License](./LICENSE) — Copyright (c) 2026 mina25
-# rt60-meter

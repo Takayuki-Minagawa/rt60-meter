@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>室内音響・残響時間（RT60）アナライザ | Room Acoustics RT60 Analyzer</title>
+  <meta name="description" content="スマートフォンのマイクで手拍子などの衝撃音から残響時間（RT60）と周波数特性をローカル解析するWebアプリ。">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./diagnostics.css">
+</head>
+<body>
+  <main class="container">
+    <header class="top-bar">
+      <div class="brand">
+        <img src="./favicon.svg" alt="" class="brand-icon" width="34" height="34">
+        <div>
+          <h1 data-i18n="appTitle">室内音響 RT60 アナライザ</h1>
+          <p class="subtitle" data-i18n="appSubtitle">残響時間 ＆ 周波数特性（ローカル計測）</p>
+        </div>
+      </div>
+      <div class="icon-actions">
+        <button type="button" id="langToggle" class="btn-ghost" aria-label="Switch language">EN</button>
+        <button type="button" id="themeToggle" class="btn-ghost" aria-label="Toggle theme">☀</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2 data-i18n="overviewTitle">アプリ概要</h2>
+      <p data-i18n="overviewDesc">スマートフォンのマイクを使い、手拍子などの衝撃音から室内の残響時間（T60 / T20・T30）とオクターブバンド別特性をブラウザ内のみで解析します。</p>
+      <ul class="feature-list">
+        <li data-i18n="feat1">125 Hz〜4 kHz 帯域別 RT60 ＆ シュレーダー減衰曲線（EDC）</li>
+        <li data-i18n="feat2">住宅リビング・会議室・教室など用途別推奨ゾーン比較</li>
+        <li data-i18n="feat3">完全ローカル処理（録音データや解析結果は一切外部送信されません）</li>
+        <li data-i18n="feat4">PCやマイクなし環境でも「閲覧・デモモード」で合成残響音を体験可能</li>
+      </ul>
+      <div class="disclaimer-box">
+        <strong data-i18n="disclaimerHead">免責事項（簡易計測・参考用途）</strong>
+        <span data-i18n="disclaimerBody">本アプリは簡易計測・参考用途です。厳密な建築音響測定・性能評価には規格（JIS A 1409 / ISO 3382等）に基づく専用計測器を使用してください。</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="consentTitle">1. 規約への同意</h2>
+      <div class="legal-links">
+        <a href="./legal/terms.html" data-i18n="termsLink">利用規約を読む</a>
+        <a href="./legal/privacy.html" data-i18n="privacyLink">プライバシーポリシーを読む</a>
+      </div>
+      <label class="consent-row" for="consentCheck">
+        <input type="checkbox" id="consentCheck">
+        <span data-i18n="consentLabel">利用規約・プライバシーポリシーおよび簡易計測の免責事項に同意します。</span>
+      </label>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="diagTitle">2. マイク・環境診断</h2>
+      <p class="muted" data-i18n="diagHint">静かな状態で「マイクチェック開始」を押すと、HTTPS・マイク権限・サンプルレート・暗騒音（1.5秒）を確認します。</p>
+
+      <button type="button" id="startDiagBtn" class="btn btn-primary" disabled data-i18n="startDiagBtn">マイクチェック開始</button>
+
+      <ul class="step-list" aria-label="Diagnostic steps">
+        <li class="step-item" id="stepHttps">
+          <div class="step-label">
+            <span data-i18n="stepHttpsLabel">HTTPS / セキュア接続</span>
+            <span class="step-detail" id="stepHttpsDetail">-</span>
+          </div>
+          <span class="badge" id="stepHttpsBadge">待機</span>
+        </li>
+        <li class="step-item" id="stepMic">
+          <div class="step-label">
+            <span data-i18n="stepMicLabel">マイク権限（自動補正OFF）</span>
+            <span class="step-detail" id="stepMicDetail">-</span>
+          </div>
+          <span class="badge" id="stepMicBadge">待機</span>
+        </li>
+        <li class="step-item" id="stepSampleRate">
+          <div class="step-label">
+            <span data-i18n="stepSrLabel">サンプルレート</span>
+            <span class="step-detail" id="stepSrDetail">-</span>
+          </div>
+          <span class="badge" id="stepSrBadge">待機</span>
+        </li>
+        <li class="step-item" id="stepNoiseFloor">
+          <div class="step-label">
+            <span data-i18n="stepNoiseLabel">暗騒音レベル（ノイズフロア）</span>
+            <span class="step-detail" id="stepNoiseDetail">-</span>
+          </div>
+          <span class="badge" id="stepNoiseBadge">待機</span>
+        </li>
+      </ul>
+
+      <div id="diagStatus" class="status-box" role="status" aria-live="polite" aria-atomic="true" data-i18n="diagWait">
+        規約に同意してからマイクチェックを開始するか、閲覧・デモモードで進んでください。
+      </div>
+
+      <div class="btn-stack">
+        <a id="proceedAppBtn" href="./app/index.html" class="btn btn-success" aria-disabled="true" data-i18n="proceedAppBtn">計測画面へ進む</a>
+        <a id="viewerModeBtn" href="./app/index.html?mode=viewer" class="btn btn-secondary" aria-disabled="true" data-i18n="viewerModeBtn">閲覧・デモモードで進む（マイク不要）</a>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span>Room Acoustics RT60 Analyzer v0.1.0 &middot; MIT License</span>
+    </footer>
+  </main>
+
+  <script src="./diagnostics.js"></script>
+</body>
+</html>

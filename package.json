@@ -1,0 +1,14 @@
+{
+  "name": "room-acoustics-rt60",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser-based room acoustics reverberation time (RT60) and frequency spectrum analyzer using Web Audio API.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "node --check diagnostics.js && node --check app/limits.js && node --check app/wake-lock.js && node --check app/analysis.js && node --check app/sensor.js && node --check app/export.js && node --check app/import.js && node --check app/app.js && node --check tests/analysis.test.js && node --check tests/diagnostics.test.js && node --check tests/sensor.test.js && node --check tests/wake-lock.test.js && node --check tests/package-io.test.js && node --check tests/app-lifecycle.test.js && node --check tests/html.test.js",
+    "test": "node --test tests/*.test.js"
+  }
+}

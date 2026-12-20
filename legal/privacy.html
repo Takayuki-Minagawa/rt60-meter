@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>プライバシーポリシー | 室内音響・残響時間（RT60）アナライザ</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../diagnostics.css">
+</head>
+<body>
+  <main class="container">
+    <header class="top-bar">
+      <a href="../index.html" class="back-link">&larr; トップへ戻る / Back</a>
+    </header>
+
+    <article class="card legal-doc">
+      <h1>プライバシーポリシー / Privacy Policy</h1>
+      <p class="muted">最終更新日: 2026年 / Last updated: 2026</p>
+
+      <h2>1. 音声データの完全ローカル処理</h2>
+      <p>本アプリは、マイクから取得した音声データ、録音バッファ、および解析結果（RT60・減衰曲線・スペクトル）を<strong>一切外部サーバーへ送信しません</strong>。すべてのデジタル信号処理（DSP）・グラフ描画・ファイル生成はお使いの端末のブラウザ内で完結します。</p>
+      <p class="muted">All microphone audio, impulse captures, DSP calculations, charts, and exported files are processed 100% locally in your browser. No audio or measurement data is transmitted to any server.</p>
+
+      <h2>2. ブラウザ内ストレージの利用</h2>
+      <ul>
+        <li><code>sessionStorage</code>：マイク診断プロファイル（サンプルレート・暗騒音レベル等）の画面間受け渡しにのみ使用します。タブを閉じると消去されます。</li>
+        <li><code>localStorage</code>：表示テーマ（ダーク／ライト）および言語設定（日本語／英語）の保持に使用します。</li>
+      </ul>
+
+      <h2>3. 外部CDNへの接続</h2>
+      <p>グラフ描画およびZIP出力機能のため、静的配信ライブラリ（Chart.js v4.5.1 および JSZip v3.10.1）を jsDelivr CDN（<code>cdn.jsdelivr.net</code>）からサブリソース整合性（SRI）検証付きで読み込みます。CDNへのアクセス時に一般的なHTTP通信情報（IPアドレス、User-Agent等）がCDN事業者に送信される場合があります。アナリティクスや広告トラッカーは一切導入していません。</p>
+
+      <h2>4. マイク権限の扱い</h2>
+      <p>マイク入力は利用者が明示的に操作した場合にのみ開始され、計測終了時・別タブへの切替時・ページ離脱時には速やかにマイクストリームを停止・解放します。</p>
+
+      <p class="legal-nav">
+        <a href="./terms.html">利用規約 / Terms of Use</a>
+        <span>|</span>
+        <a href="../index.html">トップページ / Home</a>
+      </p>
+    </article>
+  </main>
+</body>
+</html>
